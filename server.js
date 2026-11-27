@@ -250,6 +250,22 @@ function validSignature(raw, header) {
 // ---------- polling fallback (no webhook needed) ----------
 const POLL_START = Date.now();
 const POLL_LOOKBACK = 5 * 60e3;
+
+async function pollDiag() {
+  const c = cfg();
+  const tries = [
+    ['v21 me nofields', `${c.graphBase}/v21.0/me/conversations?platform=instagram`],
+    ['v23 me', `${c.graphBase}/v23.0/me/conversations?platform=instagram`],
+    ['noversion me', `${c.graphBase}/me/conversations?platform=instagram`],
+    ['v23 id', `${c.graphBase}/v23.0/17841421562295322/conversations?platform=instagram`],
+    ['fb v23 me', `https://graph.facebook.com/v23.0/me/conversations?platform=instagram`],
+    ['me perms', `${c.graphBase}/v23.0/me?fields=user_id,username,account_type`],
+  ];
+  for (const [n,u] of tries) {
+    try { const r = await fetch(u, { headers: { authorization: `Bearer ${c.igToken}` } }); console.log('DIAG ' + n + ' ' + r.status + ' ' + (await r.text()).slice(0, 220)); }
+    catch (e) { console.log('DIAG ' + n + ' err ' + e.message); }
+  }
+}
 let pollBusy = false;
 async function pollOnce() {
   const c = cfg();
@@ -333,6 +349,7 @@ if (require.main === module) {
     setInterval(() => refreshCatalog().catch(e => console.error(e.message)), 5 * 60e3).unref();
     createServer().listen(c.port, () => console.log('listening on', c.port));
     console.log('poll mode=' + (process.env.POLL_MODE || 'off'));
+    pollDiag();
     setInterval(() => pollOnce(), (parseInt(process.env.POLL_SECONDS || '20', 10)) * 1000).unref();
   });
 }
