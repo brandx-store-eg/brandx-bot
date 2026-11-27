@@ -160,10 +160,10 @@ async function askGemini(history) {
 }
 
 // ---------- Instagram send ----------
-async function sendDm(recipientId, text) {
+async function sendDm(recipientId, text, myId) {
   const c = cfg();
   if (c.dryRun) { console.log(`[DRY_RUN] to ${recipientId}: ${text}`); return; }
-  const res = await fetch(`${c.graphBase}/v21.0/me/messages`, {
+  const res = await fetch(`${c.graphBase}/${process.env.GRAPH_VERSION || 'v21.0'}/${myId || 'me'}/messages`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${c.igToken}` },
     body: JSON.stringify({ recipient: { id: recipientId }, message: { text } }),
@@ -211,7 +211,7 @@ async function handleMessage(senderId, text, myId) {
   const c = cfg();
   const out = (!s.greeted && c.disclosure) ? `${c.disclosure}\n\n${answer}` : answer;
   s.greeted = true;
-  try { await sendDm(senderId, out); }
+  try { await sendDm(senderId, out, myId); }
   catch (e) { console.error('send error:', e.message); }
 }
 
