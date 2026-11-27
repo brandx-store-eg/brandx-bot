@@ -72,14 +72,16 @@ function catalogFromCsv(text) {
   return out;
 }
 
+let rawCsv = '';
 async function refreshCatalog() {
   const c = cfg();
   if (c.csvUrl) {
     try {
       const res = await fetch(c.csvUrl);
       if (!res.ok) throw new Error('HTTP ' + res.status);
-      const list = catalogFromCsv(await res.text());
-      if (list.length) { catalog = list; catalogSource = 'sheet'; return; }
+      const rawText = await res.text();
+      const list = catalogFromCsv(rawText);
+      if (list.length) { rawCsv = rawText; catalog = list; catalogSource = 'sheet'; return; }
       throw new Error('no products parsed from CSV');
     } catch (e) { console.error('catalog: sheet fetch failed, using fallback:', e.message); }
   }
@@ -310,6 +312,15 @@ function createServer() {
   return http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/health') { res.writeHead(200); return res.end(`ok products=${catalog.length} source=${catalogSource}`); }
+    if (u.pathname === '/catalog.csv') {
+      let body = rawCsv;
+      if (!body) {
+        const q = v => '"' + String(v == null ? '' : v).replace(/"/g, '""') + '"';
+        body = 'كود,اسم,مقاس,لون,سعر,متبقي\n' + catalog.map(p => [p.code, p.name, p.size, p.color, p.price, p.stock].map(q).join(',')).join('\n') + '\n';
+      }
+      res.writeHead(200, { 'content-type': 'text/csv; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=60' });
+      return res.end(body);
+    }
     if (u.pathname !== '/webhook') { res.writeHead(404); return res.end(); }
     if (req.method === 'GET') {
       const c = cfg();
