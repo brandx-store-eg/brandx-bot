@@ -1,0 +1,194 @@
+[
+ {
+  "code": "P001",
+  "name": "تيشيرت قطن",
+  "size": "S",
+  "color": "أبيض",
+  "price": 350,
+  "stock": 11
+ },
+ {
+  "code": "P002",
+  "name": "تيشيرت قطن",
+  "size": "M",
+  "color": "أبيض",
+  "price": 350,
+  "stock": 26
+ },
+ {
+  "code": "P003",
+  "name": "تيشيرت قطن",
+  "size": "L",
+  "color": "أبيض",
+  "price": 350,
+  "stock": 24
+ },
+ {
+  "code": "P004",
+  "name": "تيشيرت قطن",
+  "size": "XL",
+  "color": "أبيض",
+  "price": 350,
+  "stock": 12
+ },
+ {
+  "code": "P005",
+  "name": "تيشيرت قطن",
+  "size": "S",
+  "color": "أسود",
+  "price": 350,
+  "stock": 15
+ },
+ {
+  "code": "P006",
+  "name": "تيشيرت قطن",
+  "size": "M",
+  "color": "أسود",
+  "price": 350,
+  "stock": 27
+ },
+ {
+  "code": "P007",
+  "name": "تيشيرت قطن",
+  "size": "L",
+  "color": "أسود",
+  "price": 350,
+  "stock": 23
+ },
+ {
+  "code": "P008",
+  "name": "تيشيرت قطن",
+  "size": "XL",
+  "color": "أسود",
+  "price": 350,
+  "stock": 28
+ },
+ {
+  "code": "P009",
+  "name": "هودي",
+  "size": "S",
+  "color": "رمادي",
+  "price": 750,
+  "stock": 23
+ },
+ {
+  "code": "P010",
+  "name": "هودي",
+  "size": "M",
+  "color": "رمادي",
+  "price": 750,
+  "stock": 10
+ },
+ {
+  "code": "P011",
+  "name": "هودي",
+  "size": "L",
+  "color": "رمادي",
+  "price": 750,
+  "stock": 27
+ },
+ {
+  "code": "P012",
+  "name": "هودي",
+  "size": "XL",
+  "color": "رمادي",
+  "price": 750,
+  "stock": 8
+ },
+ {
+  "code": "P013",
+  "name": "هودي",
+  "size": "S",
+  "color": "كحلي",
+  "price": 750,
+  "stock": 23
+ },
+ {
+  "code": "P014",
+  "name": "هودي",
+  "size": "M",
+  "color": "كحلي",
+  "price": 750,
+  "stock": 16
+ },
+ {
+  "code": "P015",
+  "name": "هودي",
+  "size": "L",
+  "color": "كحلي",
+  "price": 750,
+  "stock": 24
+ },
+ {
+  "code": "P016",
+  "name": "هودي",
+  "size": "XL",
+  "color": "كحلي",
+  "price": 750,
+  "stock": 15
+ },
+ {
+  "code": "P017",
+  "name": "بنطلون جينز",
+  "size": "S",
+  "color": "أزرق",
+  "price": 600,
+  "stock": 14
+ },
+ {
+  "code": "P018",
+  "name": "بنطلون جينز",
+  "size": "M",
+  "color": "أزرق",
+  "price": 600,
+  "stock": 30
+ },
+ {
+  "code": "P019",
+  "name": "بنطلون جينز",
+  "size": "L",
+  "color": "أزرق",
+  "price": 600,
+  "stock": 23
+ },
+ {
+  "code": "P020",
+  "name": "بنطلون جينز",
+  "size": "XL",
+  "color": "أزرق",
+  "price": 600,
+  "stock": 25
+ },
+ {
+  "code": "P021",
+  "name": "جاكيت",
+  "size": "S",
+  "color": "أسود",
+  "price": 1100,
+  "stock": 25
+ },
+ {
+  "code": "P022",
+  "name": "جاكيت",
+  "size": "M",
+  "color": "أسود",
+  "price": 1100,
+  "stock": 23
+ },
+ {
+  "code": "P023",
+  "name": "جاكيت",
+  "size": "L",
+  "color": "أسود",
+  "price": 1100,
+  "stock": 20
+ },
+ {
+  "code": "P024",
+  "name": "جاكيت",
+  "size": "XL",
+  "color": "أسود",
+  "price": 1100,
+  "stock": 28
+ }
+]
