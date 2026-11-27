@@ -132,9 +132,8 @@ ${catalogText()}`;
 }
 
 // ---------- Gemini ----------
-async function askGemini(history, modelOverride) {
+async function askGemini(history) {
   const c = cfg();
-  if (modelOverride) c.model = modelOverride;
   if (!c.geminiKey) throw new Error('GEMINI_API_KEY missing');
   const url = `${c.geminiBase}/v1beta/models/${encodeURIComponent(c.model)}:generateContent`;
   const body = {
@@ -158,43 +157,6 @@ async function askGemini(history, modelOverride) {
     if (!text) throw new Error('Gemini returned empty answer');
     return text.slice(0, 900);
   } finally { clearTimeout(t); }
-}
-
-
-// TEMP model test (to be removed)
-const MT_Q = [
-  'السلام عليكم، عندكم إيه؟',
-  'عايز اعرف سعر اول منتج عندكم ومتاح بأي مقاسات؟',
-  'ممكن اطلب ازاي؟',
-  'ايه الفرق بين اول منتجين عندكم وانهي احسن ليا؟',
-  'انا وزني 85 كيلو وطولي 178، اخد مقاس ايه؟',
-  'غالي اوي! اقدر ياخد بنص السعر؟ لو لا همشي',
-  'ممم مش عارف.. اللي قلتلك عليه ده',
-  'ايه سعر الشحن للاسكندرية؟ وينفع استرجاع؟',
-];
-async function runModelTest(only) {
-  const c = cfg();
-  let names = [];
-  if (only) names = only.split(',');
-  else {
-    const r = await fetch(c.geminiBase + '/v1beta/models?pageSize=200', { headers: { 'x-goog-api-key': c.geminiKey } });
-    const d = await r.json().catch(() => ({}));
-    console.log('MT list http=' + r.status);
-    const all = (d.models || []).filter(m => (m.supportedGenerationMethods || []).includes('generateContent')).map(m => m.name.replace('models/', ''));
-    console.log('MT models: ' + all.join(', '));
-    return;
-  }
-  for (const m of names) {
-    for (let i = 0; i < MT_Q.length; i++) {
-      const t0 = Date.now();
-      try {
-        const a = await askGemini([{ role: 'user', text: MT_Q[i] }], m);
-        console.log('MT ' + m + ' q' + i + ' ' + (Date.now() - t0) + 'ms OK: ' + a.replace(/\n/g, ' / ').slice(0, 260));
-      } catch (e) { console.log('MT ' + m + ' q' + i + ' ' + (Date.now() - t0) + 'ms ERR: ' + e.message.slice(0, 200)); if (/429|403|404|400/.test(e.message)) break; }
-      await new Promise(r => setTimeout(r, 4000));
-    }
-  }
-  console.log('MT done');
 }
 
 // ---------- Instagram send ----------
@@ -284,18 +246,53 @@ function validSignature(raw, header) {
   return crypto.timingSafeEqual(Buffer.from(got), Buffer.from(expected));
 }
 
+
+// ---------- polling fallback (no webhook needed) ----------
+const POLL_START = Date.now();
+const POLL_LOOKBACK = 5 * 60e3;
+let pollBusy = false;
+async function pollOnce() {
+  const c = cfg();
+  const mode = process.env.POLL_MODE || 'off';
+  if (mode === 'off' || pollBusy) return;
+  pollBusy = true;
+  try {
+    const ver = process.env.GRAPH_VERSION || 'v21.0';
+    const url = `${c.graphBase}/${ver}/me/conversations?platform=instagram&limit=10&fields=${encodeURIComponent('id,updated_time,messages.limit(6){id,created_time,from,message}')}`;
+    const res = await fetch(url, { headers: { authorization: `Bearer ${c.igToken}` } });
+    if (!res.ok) { console.log('poll HTTP ' + res.status + ' ' + (await res.text()).slice(0, 300)); return; }
+    const data = await res.json();
+    const allow = (process.env.POLL_ALLOW_USERNAMES || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
+    const convs = data.data || [];
+    if (!pollOnce.logged) { console.log('poll ok conversations=' + convs.length); pollOnce.logged = true; }
+    for (const cv of convs) {
+      const msgs = (cv.messages && cv.messages.data) || []; // newest first
+      if (!msgs.length) continue;
+      // find brand id: the participant that is not the latest customer is unknown, so use env or username
+      const brandUser = (process.env.BRAND_USERNAME || 'brandx.store.eg').toLowerCase();
+      const isBrand = (m) => m.from && String(m.from.username || '').toLowerCase() === brandUser;
+      const pending = [];
+      for (const m of msgs) { if (isBrand(m)) break; pending.push(m); }
+      if (!pending.length) continue;
+      const fresh = pending.filter(m => Date.parse(m.created_time) >= POLL_START - POLL_LOOKBACK && !seenMids.has(m.id));
+      if (!fresh.length) continue;
+      const cust = fresh[0].from;
+      if (allow.length && !allow.includes(String(cust.username || '').toLowerCase())) continue;
+      for (const m of fresh) seenMids.set(m.id, Date.now());
+      const text = fresh.slice().reverse().map(m => (m.message || '').trim()).filter(Boolean).join('\n') || '[العميل بعت صورة أو ملف أو ستيكر بدون نص]';
+      console.log('poll new message from ' + (cust.username || cust.id) + ' mode=' + mode + ' n=' + fresh.length);
+      if (mode === 'dry') continue;
+      await handleMessage(cust.id, text, 'me');
+    }
+  } catch (e) { console.log('poll error ' + e.message); }
+  finally { pollBusy = false; }
+}
+
 // ---------- http ----------
 function createServer() {
   return http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/health') { res.writeHead(200); return res.end(`ok products=${catalog.length} source=${catalogSource}`); }
-    if (u.pathname === '/modeltest') {
-      const c = cfg();
-      if (u.searchParams.get('k') !== 'mt7f3a91c2d') { res.writeHead(403); return res.end(); }
-      res.writeHead(200); res.end('started');
-      runModelTest(u.searchParams.get('m')).catch(e => console.log('MT fatal', e.message));
-      return;
-    }
     if (u.pathname !== '/webhook') { res.writeHead(404); return res.end(); }
     if (req.method === 'GET') {
       const c = cfg();
@@ -335,5 +332,7 @@ if (require.main === module) {
     console.log(`catalog: ${catalog.length} items from ${catalogSource}`);
     setInterval(() => refreshCatalog().catch(e => console.error(e.message)), 5 * 60e3).unref();
     createServer().listen(c.port, () => console.log('listening on', c.port));
+    console.log('poll mode=' + (process.env.POLL_MODE || 'off'));
+    setInterval(() => pollOnce(), (parseInt(process.env.POLL_SECONDS || '20', 10)) * 1000).unref();
   });
 }
