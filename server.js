@@ -258,9 +258,15 @@ function createServer() {
         out.me = await call('me?fields=id,username,name');
         let id = null; try { id = JSON.parse(out.me.b).id; } catch (_) {}
         if (id) {
-          if (u.searchParams.get('subscribe') === '1') out.subscribeResult = await call(id + '/subscribed_apps?subscribed_fields=messages', 'POST');
-          out.subs = await call(id + '/subscribed_apps');
+                    
         }
+        out.me2 = await call('me?fields=id,name');
+        out.accounts = await call('me/accounts?fields=id,name,instagram_business_account');
+        let pages = []; try { pages = JSON.parse(out.accounts.b).data || []; } catch (_) {}
+        try { const all = await (await fetch(base + '/me/accounts?fields=id,access_token', { headers: { authorization: 'Bearer ' + tok } })).json(); out.pageSubs = {};
+          for (const p of (all.data || [])) { const pc = async (path, m) => { const r = await fetch(base + '/' + path, { method: m || 'GET', headers: { authorization: 'Bearer ' + p.access_token } }); return { s: r.status, b: (await r.text()).slice(0, 500) }; };
+            if (u.searchParams.get('subscribe') === '1') out.pageSubs[p.id + '_subscribe'] = await pc(p.id + '/subscribed_apps?subscribed_fields=messages,messaging_postbacks', 'POST');
+            out.pageSubs[p.id] = await pc(p.id + '/subscribed_apps'); } } catch (e) { out.pageSubsErr = e.message; }
         out.permissions = await call('me/permissions');
         res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(out, null, 1).split(tok).join('***'));
       })();
