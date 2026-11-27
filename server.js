@@ -251,22 +251,6 @@ function validSignature(raw, header) {
 const POLL_START = Date.now();
 const POLL_LOOKBACK = 5 * 60e3;
 
-async function pollDiag() {
-  const c = cfg();
-  const ID='17841421562295322';
-  const tries = [
-    ['me id', `${c.graphBase}/v23.0/me?fields=id,name`],
-    ['id info', `${c.graphBase}/v23.0/${ID}?fields=id,username,name`],
-    ['id convs fields', `${c.graphBase}/v23.0/${ID}/conversations?platform=instagram&fields=id,updated_time,participants`],
-    ['id convs v21', `${c.graphBase}/v21.0/${ID}/conversations?platform=instagram&fields=id,updated_time,participants`],
-    ['fb id convs', `https://graph.facebook.com/v23.0/${ID}/conversations?platform=instagram&fields=id,updated_time,participants`],
-    ['fb me', `https://graph.facebook.com/v23.0/me?fields=id,name`],
-  ];
-  for (const [n,u] of tries) {
-    try { const r = await fetch(u, { headers: { authorization: `Bearer ${c.igToken}` } }); console.log('DIAG ' + n + ' ' + r.status + ' ' + (await r.text()).slice(0, 220)); }
-    catch (e) { console.log('DIAG ' + n + ' err ' + e.message); }
-  }
-}
 let pollBusy = false;
 async function pollOnce() {
   const c = cfg();
@@ -275,13 +259,13 @@ async function pollOnce() {
   pollBusy = true;
   try {
     const ver = process.env.GRAPH_VERSION || 'v21.0';
-    const url = `${c.graphBase}/${ver}/me/conversations?platform=instagram&limit=10&fields=${encodeURIComponent('id,updated_time,messages.limit(6){id,created_time,from,message}')}`;
+    const url = `${c.graphBase}/${ver}/${process.env.IG_ACCOUNT_ID || '17841421562295322'}/conversations?platform=instagram&limit=10&fields=${encodeURIComponent('id,updated_time,messages.limit(6){id,created_time,from,message}')}`;
     const res = await fetch(url, { headers: { authorization: `Bearer ${c.igToken}` } });
     if (!res.ok) { console.log('poll HTTP ' + res.status + ' ' + (await res.text()).slice(0, 300)); return; }
     const data = await res.json();
     const allow = (process.env.POLL_ALLOW_USERNAMES || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
     const convs = data.data || [];
-    if (!pollOnce.logged) { console.log('poll ok conversations=' + convs.length); pollOnce.logged = true; }
+    if (pollOnce.n !== convs.length) { console.log('poll ok conversations=' + convs.length); pollOnce.n = convs.length; }
     for (const cv of convs) {
       const msgs = (cv.messages && cv.messages.data) || []; // newest first
       if (!msgs.length) continue;
@@ -350,7 +334,6 @@ if (require.main === module) {
     setInterval(() => refreshCatalog().catch(e => console.error(e.message)), 5 * 60e3).unref();
     createServer().listen(c.port, () => console.log('listening on', c.port));
     console.log('poll mode=' + (process.env.POLL_MODE || 'off'));
-    pollDiag();
     setInterval(() => pollOnce(), (parseInt(process.env.POLL_SECONDS || '20', 10)) * 1000).unref();
   });
 }
