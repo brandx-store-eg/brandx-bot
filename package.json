@@ -1,0 +1,8 @@
+{
+  "name": "brandx-instagram-bot",
+  "version": "1.0.0",
+  "description": "Instagram DM bot for BRAND X powered by Gemini",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "test": "node test.js" },
+  "engines": { "node": ">=18" }
+}
