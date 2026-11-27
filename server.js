@@ -253,13 +253,14 @@ const POLL_LOOKBACK = 5 * 60e3;
 
 async function pollDiag() {
   const c = cfg();
+  const ID='17841421562295322';
   const tries = [
-    ['v21 me nofields', `${c.graphBase}/v21.0/me/conversations?platform=instagram`],
-    ['v23 me', `${c.graphBase}/v23.0/me/conversations?platform=instagram`],
-    ['noversion me', `${c.graphBase}/me/conversations?platform=instagram`],
-    ['v23 id', `${c.graphBase}/v23.0/17841421562295322/conversations?platform=instagram`],
-    ['fb v23 me', `https://graph.facebook.com/v23.0/me/conversations?platform=instagram`],
-    ['me perms', `${c.graphBase}/v23.0/me?fields=user_id,username,account_type`],
+    ['me id', `${c.graphBase}/v23.0/me?fields=id,name`],
+    ['id info', `${c.graphBase}/v23.0/${ID}?fields=id,username,name`],
+    ['id convs fields', `${c.graphBase}/v23.0/${ID}/conversations?platform=instagram&fields=id,updated_time,participants`],
+    ['id convs v21', `${c.graphBase}/v21.0/${ID}/conversations?platform=instagram&fields=id,updated_time,participants`],
+    ['fb id convs', `https://graph.facebook.com/v23.0/${ID}/conversations?platform=instagram&fields=id,updated_time,participants`],
+    ['fb me', `https://graph.facebook.com/v23.0/me?fields=id,name`],
   ];
   for (const [n,u] of tries) {
     try { const r = await fetch(u, { headers: { authorization: `Bearer ${c.igToken}` } }); console.log('DIAG ' + n + ' ' + r.status + ' ' + (await r.text()).slice(0, 220)); }
