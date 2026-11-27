@@ -263,10 +263,14 @@ function createServer() {
       req.on('data', d => { size += d.length; if (size > 1e6) req.destroy(); else chunks.push(d); });
       req.on('end', () => {
         const raw = Buffer.concat(chunks);
-        if (!validSignature(raw, req.headers['x-hub-signature-256'])) { res.writeHead(403); return res.end(); }
+        const sigOk = validSignature(raw, req.headers['x-hub-signature-256']);
+        console.log('webhook POST bytes=' + raw.length + ' signature=' + (sigOk ? 'ok' : 'BAD'));
+        if (!sigOk) { res.writeHead(403); return res.end(); }
         res.writeHead(200); res.end('EVENT_RECEIVED'); // answer Meta fast, work after
         let payload; try { payload = JSON.parse(raw.toString('utf8')); } catch (_) { return; }
-        for (const ev of extractEvents(payload)) handleMessage(ev.senderId, ev.text, ev.myId).catch(e => console.error('handler:', e.message));
+        const evs = extractEvents(payload);
+        console.log('webhook object=' + payload.object + ' events=' + evs.length + ' entries=' + ((payload.entry||[]).map(e=>Object.keys(e).join('/')).join('|')));
+        for (const ev of evs) handleMessage(ev.senderId, ev.text, ev.myId).catch(e => console.error('handler:', e.message));
       });
       return;
     }
