@@ -254,7 +254,7 @@ function createServer() {
       const tok = process.env.IG_ACCESS_TOKEN || '';
       const call = async (p, m) => { try { const r = await fetch(base + '/' + p, { method: m || 'GET', headers: { authorization: 'Bearer ' + tok } }); return { s: r.status, b: (await r.text()).slice(0, 1500) }; } catch (e) { return { err: e.message }; } };
       (async () => {
-        if (u.searchParams.get('q')) { const q = u.searchParams.get('q'); if (/access_token|\.\./.test(q)) { res.writeHead(400); return res.end('no'); } const r = await call(q); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(r, null, 1).split(tok).join('***')); }
+        if (u.searchParams.get('q')) { const q = u.searchParams.get('q'); if (/access_token|\.\./.test(q)) { res.writeHead(400); return res.end('no'); } const r = await call(q, u.searchParams.get('post') === '1' && /^\d+\/subscribed_apps\?subscribed_fields=[a-z_,]+$/.test(q) ? 'POST' : 'GET'); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(r, null, 1).split(tok).join('***')); }
         const out = { tokenLen: tok.length };
         out.me = await call('me?fields=id,username,name');
         let id = null; try { id = JSON.parse(out.me.b).id; } catch (_) {}
