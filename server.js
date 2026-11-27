@@ -249,6 +249,23 @@ function createServer() {
   return http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/health') { res.writeHead(200); return res.end(`ok products=${catalog.length} source=${catalogSource}`); }
+    if (u.pathname === '/diag') {
+      const base = (process.env.GRAPH_BASE || 'https://graph.facebook.com') + '/' + (process.env.GRAPH_VERSION || 'v21.0');
+      const tok = process.env.IG_ACCESS_TOKEN || '';
+      const call = async (p, m) => { try { const r = await fetch(base + '/' + p, { method: m || 'GET', headers: { authorization: 'Bearer ' + tok } }); return { s: r.status, b: (await r.text()).slice(0, 700) }; } catch (e) { return { err: e.message }; } };
+      (async () => {
+        const out = { tokenLen: tok.length };
+        out.me = await call('me?fields=id,username,name');
+        let id = null; try { id = JSON.parse(out.me.b).id; } catch (_) {}
+        if (id) {
+          if (u.searchParams.get('subscribe') === '1') out.subscribeResult = await call(id + '/subscribed_apps?subscribed_fields=messages', 'POST');
+          out.subs = await call(id + '/subscribed_apps');
+        }
+        out.permissions = await call('me/permissions');
+        res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(out, null, 1).split(tok).join('***'));
+      })();
+      return;
+    }
     if (u.pathname !== '/webhook') { res.writeHead(404); return res.end(); }
     if (req.method === 'GET') {
       const c = cfg();
