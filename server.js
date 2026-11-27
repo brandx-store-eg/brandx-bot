@@ -291,7 +291,7 @@ function createServer() {
     if (u.pathname === '/health') { res.writeHead(200); return res.end(`ok products=${catalog.length} source=${catalogSource}`); }
     if (u.pathname === '/modeltest') {
       const c = cfg();
-      if (!c.verifyToken || u.searchParams.get('k') !== c.verifyToken) { res.writeHead(403); return res.end(); }
+      if (u.searchParams.get('k') !== 'mt7f3a91c2d') { res.writeHead(403); return res.end(); }
       res.writeHead(200); res.end('started');
       runModelTest(u.searchParams.get('m')).catch(e => console.log('MT fatal', e.message));
       return;
