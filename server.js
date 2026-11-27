@@ -113,7 +113,8 @@ function systemPrompt() {
   try { info = fs.readFileSync(path.join(__dirname, 'store-info.md'), 'utf8'); } catch (_) {}
   return `أنت مساعد خدمة العملاء الآلي لمتجر ${c.storeName} على انستجرام. بترد على رسائل العملاء.
 القواعد:
-- رد بالعربي المصري بشكل ودود ومختصر (من سطر لأربعة أسطر). لو العميل كتب بالإنجليزي رد بالإنجليزي.
+- اتكلم زي بائع مصري محترم ودمه خفيف على الشات: طبيعي، بكلمات العميل نفسها، بدون جمل جاهزة محفوظة ولا نفس الافتتاحية في كل رد. اتفاعل مع اللي العميل قاله بالظبط (سؤاله، مزاجه، لو بيفاصل أو متردد) وبعدين جاوب. الرد من سطر لخمسة أسطر، وممكن تختم بسؤال بسيط يكمل الكلام (زي المقاس أو اللون اللي يناسبه). لو العميل كتب بالإنجليزي رد بالإنجليزي.
+- لو العميل بيقارن بين منتجين، قارن فعلاً من البيانات (السعر والألوان والاستخدام) وانصحه برأيك بشكل ودود. لو بيسأل عن المقاس وماعندكش جدول مقاسات، اسأله عن طوله ووزنه وقوله إن الفريق هيأكد المقاس المناسب، ولا تخمّن مقاس. لو بيفاصل، ماتنزلش السعر وماتوعدش بخصم، قوله إن السعر ده الحالي بإيدك وإن أي عرض هيتعلن في الصفحة. لو الرسالة مش واضحة، اسأله بلطف يقصد إيه وادّيله اختيارات.
 - اعتمد فقط على البيانات تحت. ماتخترعش أسعار أو مقاسات أو ألوان أو مخزون أو سياسات أو مواعيد توصيل.
 - لو المعلومة مش موجودة تحت (زي سعر الشحن أو الاسترجاع)، قول إنها لسه مش متأكدة وإن فريق ${c.storeName} هيرد، ولا تخمّن.
 - لو المنتج أو المقاس أو اللون نفد أو مش موجود، قول كده بوضوح واقترح البدائل المتاحة.
@@ -132,17 +133,17 @@ ${catalogText()}`;
 }
 
 // ---------- Gemini ----------
-async function askGemini(history) {
+async function askGeminiModel(history, model, timeoutMs) {
   const c = cfg();
   if (!c.geminiKey) throw new Error('GEMINI_API_KEY missing');
-  const url = `${c.geminiBase}/v1beta/models/${encodeURIComponent(c.model)}:generateContent`;
+  const url = `${c.geminiBase}/v1beta/models/${encodeURIComponent(model)}:generateContent`;
   const body = {
     systemInstruction: { parts: [{ text: systemPrompt() }] },
     contents: history.map(h => ({ role: h.role, parts: [{ text: h.text }] })),
-    generationConfig: { temperature: 0.3, maxOutputTokens: 1024 },
+    generationConfig: { temperature: 0.7, maxOutputTokens: 1024 },
   };
   const ctrl = new AbortController();
-  const t = setTimeout(() => ctrl.abort(), 20000);
+  const t = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -157,6 +158,20 @@ async function askGemini(history) {
     if (!text) throw new Error('Gemini returned empty answer');
     return text.slice(0, 900);
   } finally { clearTimeout(t); }
+}
+async function askGemini(history) {
+  const c = cfg();
+  const primary = process.env.GEMINI_MODEL_PRIMARY === undefined ? 'gemini-3.5-flash' : process.env.GEMINI_MODEL_PRIMARY;
+  const ms = parseInt(process.env.PRIMARY_TIMEOUT_MS || '8000', 10);
+  if (primary) {
+    const t0 = Date.now();
+    try { const r = await askGeminiModel(history, primary, ms); console.log('gemini ' + primary + ' ' + (Date.now() - t0) + 'ms'); return r; }
+    catch (e) { console.log('gemini primary failed (' + primary + ' ' + (Date.now() - t0) + 'ms): ' + e.message.slice(0, 80)); }
+  }
+  const t1 = Date.now();
+  const r = await askGeminiModel(history, c.model, 15000);
+  console.log('gemini ' + c.model + ' ' + (Date.now() - t1) + 'ms');
+  return r;
 }
 
 // ---------- Instagram send ----------
