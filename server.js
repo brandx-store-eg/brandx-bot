@@ -219,7 +219,9 @@ function extractEvents(payload) {
   const events = [];
   if (!payload || payload.object !== 'instagram') return events;
   for (const entry of payload.entry || []) {
-    for (const m of entry.messaging || []) {
+    const items = (entry.messaging || []).map(m => ({ m, my: entry.id }));
+    for (const c of entry.changes || []) if (c && c.field === 'messages' && c.value) items.push({ m: c.value, my: (c.value.recipient && c.value.recipient.id) || entry.id });
+    for (const { m, my } of items) {
       const msg = m.message;
       if (!msg || msg.is_echo || msg.is_deleted) continue;
       if (msg.mid && seenMids.has(msg.mid)) continue;
@@ -228,7 +230,7 @@ function extractEvents(payload) {
       if (!sender) continue;
       let text = typeof msg.text === 'string' ? msg.text.trim() : '';
       if (!text) text = '[العميل بعت صورة أو ملف أو ستيكر بدون نص]';
-      events.push({ senderId: sender, text, myId: entry.id });
+      events.push({ senderId: sender, text, myId: my });
     }
   }
   return events;
