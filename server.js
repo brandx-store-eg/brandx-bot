@@ -249,30 +249,6 @@ function createServer() {
   return http.createServer((req, res) => {
     const u = new URL(req.url, 'http://x');
     if (u.pathname === '/health') { res.writeHead(200); return res.end(`ok products=${catalog.length} source=${catalogSource}`); }
-    if (u.pathname === '/diag') {
-      const base = (process.env.GRAPH_BASE || 'https://graph.facebook.com') + '/' + (process.env.GRAPH_VERSION || 'v21.0');
-      const tok = process.env.IG_ACCESS_TOKEN || '';
-      const call = async (p, m) => { try { const r = await fetch(base + '/' + p, { method: m || 'GET', headers: { authorization: 'Bearer ' + tok } }); return { s: r.status, b: (await r.text()).slice(0, 1500) }; } catch (e) { return { err: e.message }; } };
-      (async () => {
-        if (u.searchParams.get('q')) { const q = u.searchParams.get('q'); if (/access_token|\.\./.test(q)) { res.writeHead(400); return res.end('no'); } const r = await call(q, u.searchParams.get('post') === '1' && /^\d+\/subscribed_apps\?subscribed_fields=[a-z_,]+$/.test(q) ? 'POST' : 'GET'); res.writeHead(200, { 'content-type': 'application/json' }); return res.end(JSON.stringify(r, null, 1).split(tok).join('***')); }
-        const out = { tokenLen: tok.length };
-        out.me = await call('me?fields=id,username,name');
-        let id = null; try { id = JSON.parse(out.me.b).id; } catch (_) {}
-        if (id) {
-                    
-        }
-        out.me2 = await call('me?fields=id,name');
-        out.accounts = await call('me/accounts?fields=id,name,instagram_business_account');
-        let pages = []; try { pages = JSON.parse(out.accounts.b).data || []; } catch (_) {}
-        try { const all = await (await fetch(base + '/me/accounts?fields=id,access_token', { headers: { authorization: 'Bearer ' + tok } })).json(); out.pageSubs = {};
-          for (const p of (all.data || [])) { const pc = async (path, m) => { const r = await fetch(base + '/' + path, { method: m || 'GET', headers: { authorization: 'Bearer ' + p.access_token } }); return { s: r.status, b: (await r.text()).slice(0, 500) }; };
-            if (u.searchParams.get('subscribe') === '1') out.pageSubs[p.id + '_subscribe'] = await pc(p.id + '/subscribed_apps?subscribed_fields=messages,messaging_postbacks', 'POST');
-            out.pageSubs[p.id] = await pc(p.id + '/subscribed_apps'); } } catch (e) { out.pageSubsErr = e.message; }
-        out.permissions = await call('me/permissions');
-        res.writeHead(200, { 'content-type': 'application/json' }); res.end(JSON.stringify(out, null, 1).split(tok).join('***'));
-      })();
-      return;
-    }
     if (u.pathname !== '/webhook') { res.writeHead(404); return res.end(); }
     if (req.method === 'GET') {
       const c = cfg();
