@@ -267,7 +267,9 @@ function validSignature(raw, header) {
 
 // ---------- polling fallback (no webhook needed) ----------
 const POLL_START = Date.now();
-const POLL_LOOKBACK = 5 * 60e3;
+const POLL_LOOKBACK = 3 * 3600e3; // catch-up window after Render sleep/restart
+const POLL_CUTOVER = Date.parse(process.env.POLL_CUTOVER || '2026-11-27T22:49:00Z'); // never answer anything older than the bot go-live
+const POLL_IGNORE = (process.env.POLL_IGNORE_USERNAMES || '').split(',').map(x => x.trim().toLowerCase()).filter(Boolean);
 
 let pollBusy = false;
 async function pollOnce() {
@@ -293,9 +295,10 @@ async function pollOnce() {
       const pending = [];
       for (const m of msgs) { if (isBrand(m)) break; pending.push(m); }
       if (!pending.length) continue;
-      const fresh = pending.filter(m => Date.parse(m.created_time) >= POLL_START - POLL_LOOKBACK && !seenMids.has(m.id));
+      const fresh = pending.filter(m => Date.parse(m.created_time) >= Math.max(POLL_START - POLL_LOOKBACK, POLL_CUTOVER) && !seenMids.has(m.id));
       if (!fresh.length) continue;
       const cust = fresh[0].from;
+      if (POLL_IGNORE.includes(String(cust.username || '').toLowerCase())) continue;
       if (allow.length && !allow.includes(String(cust.username || '').toLowerCase())) continue;
       for (const m of fresh) seenMids.set(m.id, Date.now());
       const text = fresh.slice().reverse().map(m => (m.message || '').trim()).filter(Boolean).join('\n') || '[العميل بعت صورة أو ملف أو ستيكر بدون نص]';
