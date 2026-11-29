@@ -181,7 +181,7 @@ async function askGemini(history) {
 async function sendDm(recipientId, text, myId) {
   const c = cfg();
   if (c.dryRun) { console.log(`[DRY_RUN] to ${recipientId}: ${text}`); return; }
-  const res = await fetch(`${c.graphBase}/${process.env.GRAPH_VERSION || 'v21.0'}/${myId || 'me'}/messages`, {
+  const res = await fetch(`${c.graphBase}/${process.env.GRAPH_VERSION || 'v21.0'}/${process.env.IG_ACCOUNT_ID || '17841421562295322'}/messages`, {
     method: 'POST',
     headers: { 'content-type': 'application/json', authorization: `Bearer ${c.igToken}` },
     body: JSON.stringify({ recipient: { id: recipientId }, message: { text } }),
