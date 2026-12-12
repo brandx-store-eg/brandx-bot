@@ -166,6 +166,7 @@ body{background:#f2f2ee;color:#0a0a0a;font-family:Cairo,"Segoe UI",Tahoma,Arial,
 .composer input:focus{border-color:#0a0a0a}
 .composer button{flex:0 0 auto;width:48px;height:48px;border-radius:14px;border:0;background:#0a0a0a;color:#d4ff2a;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .composer button:disabled{opacity:.45}
+.notice{flex:0 0 auto;font-size:10.5px;line-height:1.7;color:#7a7a72;padding:2px 16px 6px;background:#f2f2ee;text-align:center}
 .foot{flex:0 0 auto;font-size:10.5px;color:#8a8a82;text-align:center;padding:0 16px 8px;background:#f2f2ee}
 </style>
 </head>
@@ -175,7 +176,7 @@ body{background:#f2f2ee;color:#0a0a0a;font-family:Cairo,"Segoe UI",Tahoma,Arial,
   <div class="sub">مساعد المتجر</div>
   <span class="badge">نسخة تجريبية</span>
 </header>
-<div class="note">ده نفس مساعد BRAND X اللي بيرد على عملاء إنستجرام، بس هنا في نسخة تجريبية للمعاينة. بيقرأ نفس المنتجات والأسعار والمخزون الحقيقي. مش متوصل بإنستجرام.</div>
+<div class="note">دي نسخة تجريبية بتوضح شكل مساعد BRAND X وإزاي هيرد على عملاء إنستجرام. بيقرأ نفس المنتجات والأسعار والمخزون الحقيقي، ومش متوصل بإنستجرام.</div>
 <main class="chat" id="chat">
   <div class="row bot"><div class="avatar">X</div><div class="bubble">أهلاً بيك في BRAND X 👋\nاسألني عن أي قطعة أو سعر أو مقاس، أو قولّي لو عايز تطلب.</div></div>
 </main>
@@ -185,6 +186,7 @@ body{background:#f2f2ee;color:#0a0a0a;font-family:Cairo,"Segoe UI",Tahoma,Arial,
   <button type="button" class="chip" data-q="مقاس L متوفر؟">مقاس L متوفر؟</button>
   <button type="button" class="chip" data-q="عايز أطلب">عايز أطلب</button>
 </div>
+<div class="notice">للتجربة فقط: ماتكتبش اسم أو رقم تليفون أو عنوان حقيقي. الرسايل بتتبعت لـ Gemini من Google عشان تتولد الردود.</div>
 <form class="composer" id="form">
   <input id="input" type="text" autocomplete="off" enterkeyhint="send" maxlength="500" placeholder="اكتب رسالتك...">
   <button id="send" type="submit" aria-label="إرسال">&#10148;</button>
