@@ -135,14 +135,14 @@ function page() {
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0}
-body{background:#f2f2ee;color:#0a0a0a;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;display:flex;flex-direction:column;min-height:100vh;min-height:100dvh;-webkit-font-smoothing:antialiased}
-.top{position:sticky;top:0;z-index:5;background:#0a0a0a;color:#fff;display:flex;align-items:center;gap:9px;padding:13px 16px;padding-top:calc(13px + env(safe-area-inset-top))}
+body{background:#f2f2ee;color:#0a0a0a;font-family:Cairo,"Segoe UI",Tahoma,Arial,sans-serif;display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden;-webkit-font-smoothing:antialiased}
+.top{flex:0 0 auto;position:sticky;top:0;z-index:5;background:#0a0a0a;color:#fff;display:flex;align-items:center;gap:9px;padding:13px 16px;padding-top:calc(13px + env(safe-area-inset-top))}
 .brand{font-family:Anton,Cairo,Impact,"Arial Narrow",sans-serif;font-size:21px;letter-spacing:.6px;line-height:1}
 .brand .x{color:#d4ff2a}
 .sub{font-size:11.5px;color:#b9b9b2;line-height:1}
 .badge{margin-inline-start:auto;font-size:10.5px;font-weight:700;color:#0a0a0a;background:#d4ff2a;border-radius:999px;padding:5px 10px;white-space:nowrap}
-.note{font-size:11.5px;line-height:1.75;color:#55554f;background:#e8e8e0;border-bottom:1px solid #dcdcd2;padding:9px 16px}
-.chat{flex:1 1 auto;overflow-y:auto;padding:16px 14px 6px;display:flex;flex-direction:column;gap:10px}
+.note{flex:0 0 auto;font-size:11.5px;line-height:1.75;color:#55554f;background:#e8e8e0;border-bottom:1px solid #dcdcd2;padding:9px 16px}
+.chat{flex:1 1 auto;min-height:0;overflow-y:auto;padding:16px 14px 6px;display:flex;flex-direction:column;gap:10px}
 .row{display:flex;gap:8px;align-items:flex-end;max-width:100%}
 .row.bot{justify-content:flex-start}
 .row.user{justify-content:flex-end}
@@ -157,16 +157,16 @@ body{background:#f2f2ee;color:#0a0a0a;font-family:Cairo,"Segoe UI",Tahoma,Arial,
 .typing i:nth-child(2){animation-delay:.18s}
 .typing i:nth-child(3){animation-delay:.36s}
 @keyframes bl{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-2px)}}
-.chips{display:flex;gap:8px;overflow-x:auto;padding:8px 14px 2px;scrollbar-width:none}
+.chips{flex:0 0 auto;display:flex;gap:8px;overflow-x:auto;padding:8px 14px 2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:0 0 auto;font-family:inherit;font-size:12.5px;background:#fff;border:1px solid #dcdcd2;color:#0a0a0a;border-radius:999px;padding:8px 14px;cursor:pointer}
 .chip:active{background:#d4ff2a;border-color:#d4ff2a}
-.composer{position:sticky;bottom:0;display:flex;gap:8px;align-items:center;padding:10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:#f2f2ee;border-top:1px solid #e1e1d7}
+.composer{flex:0 0 auto;position:relative;display:flex;gap:8px;align-items:center;padding:10px 14px;padding-bottom:calc(10px + env(safe-area-inset-bottom));background:#f2f2ee;border-top:1px solid #e1e1d7}
 .composer input{flex:1 1 auto;min-width:0;font-family:inherit;font-size:15px;color:#0a0a0a;padding:13px 15px;border-radius:14px;border:1px solid #d8d8ce;background:#fff;outline:none}
 .composer input:focus{border-color:#0a0a0a}
 .composer button{flex:0 0 auto;width:48px;height:48px;border-radius:14px;border:0;background:#0a0a0a;color:#d4ff2a;font-size:19px;line-height:1;cursor:pointer;display:flex;align-items:center;justify-content:center}
 .composer button:disabled{opacity:.45}
-.foot{font-size:10.5px;color:#8a8a82;text-align:center;padding:0 16px 8px;background:#f2f2ee}
+.foot{flex:0 0 auto;font-size:10.5px;color:#8a8a82;text-align:center;padding:0 16px 8px;background:#f2f2ee}
 </style>
 </head>
 <body>
