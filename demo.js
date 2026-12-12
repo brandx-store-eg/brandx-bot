@@ -202,7 +202,7 @@ body{background:#f2f2ee;color:#0a0a0a;font-family:Cairo,"Segoe UI",Tahoma,Arial,
 
   function linkify(text) {
     var frag = document.createDocumentFragment();
-    var re = /(https?:\/\/[^\s]+)/g;
+    var re = /(https?:\\/\\/[^\\s]+)/g;
     var last = 0;
     var m;
     while ((m = re.exec(text)) !== null) {
