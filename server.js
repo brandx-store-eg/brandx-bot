@@ -4,6 +4,7 @@ const http = require('http');
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const demo = require('./demo');
 
 // ---------- config ----------
 function loadEnvFile() {
@@ -324,7 +325,8 @@ function createServer() {
       res.writeHead(200, { 'content-type': 'text/csv; charset=utf-8', 'access-control-allow-origin': '*', 'cache-control': 'public, max-age=60' });
       return res.end(body);
     }
-    if (u.pathname !== '/webhook') { res.writeHead(404); return res.end(); }
+    if (u.pathname === '/demo' || u.pathname.startsWith('/demo/')) return demo.handle(req, res, u, { askGemini });
+ if (u.pathname !== '/webhook') { res.writeHead(404); return res.end(); }
     if (req.method === 'GET') {
       const c = cfg();
       if (u.searchParams.get('hub.mode') === 'subscribe' && c.verifyToken && u.searchParams.get('hub.verify_token') === c.verifyToken) {
